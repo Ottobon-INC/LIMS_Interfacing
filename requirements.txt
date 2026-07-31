@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+pydantic-settings
+
+# Database
+aiosqlite
+
+# Protocol parsing
+# python-hl7 is used for HL7 v2.x parsing (HL7 adapter)
+hl7
+
+# Utilities
+httpx
+structlog
+pyyaml

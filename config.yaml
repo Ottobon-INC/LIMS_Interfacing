@@ -1,0 +1,34 @@
+# ============================================================
+# Lab Analyzer Platform — Runtime Analyzer Configuration
+# ============================================================
+# connection_mode:
+#   'client' — middleware opens connection TO the analyzer (most common)
+#   'server' — middleware listens; analyzer connects IN to middleware
+#
+# protocol_type:
+#   'raw'  — capture/logging mode (use first on any new/unconfirmed device)
+#   'astm' — ASTM E1394 / LIS01-A2 (most common for hematology analyzers)
+#   'hl7'  — HL7 v2.x over MLLP
+#
+# NOTE: Set protocol_type to 'raw' for any unconfirmed device.
+#       Raw mode logs all bytes to DB + file WITHOUT attempting to parse.
+#       Use GET /raw-messages/{analyzer_id} to inspect captured traffic.
+
+analyzers:
+  - id: "00000000-0000-0000-0000-000000000002"  # must match analyzers table row
+    name: "Meril CelQuant Edge - Lab 1"
+    model: "CelQuant Edge"
+    vendor: "Meril"
+    ip_address: "10.0.0.25"       # Real Meril analyzer IP in the lab
+    port: 5800
+    connection_mode: "client"     # middleware connects TO the analyzer
+    protocol_type: "raw"          # START HERE — switch to 'astm' after on-site capture confirms protocol
+    baud_rate: 4800
+    lab_id: "00000000-0000-0000-0000-000000000001"
+    enabled: true
+
+  # Add additional analyzers below as needed:
+  # - id: "..."
+  #   name: "Future Analyzer - Lab 2"
+  #   ...
+  #   protocol_type: "raw"         # always start raw for new devices

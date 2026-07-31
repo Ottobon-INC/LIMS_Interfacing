@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  # ── Analyzer Listener Service ──────────────────────────────────
+  # Long-running async TCP connection manager.
+  # Connects to analyzers, receives raw frames, parses, persists to DB.
+  # Runs SEPARATELY from the API — do not merge these two processes.
+  listener:
+    build:
+      context: .
+      dockerfile: Dockerfile.listener
+    container_name: lab_analyzer_listener
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - ENABLE_INLINE_LISTENER=false  # listener runs standalone here
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./raw_captures:/app/raw_captures  # raw capture files
+    networks:
+      - lab_net
+
+  # ── FastAPI REST API ───────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: lab_analyzer_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      - ENABLE_INLINE_LISTENER=false  # do not start listener in API process
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    networks:
+      - lab_net
+    depends_on:
+      - listener
+
+  # ── Frontend (optional — for production builds) ────────────────
+  # For development, run 'npm run dev' in the frontend/ directory instead.
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: lab_analyzer_frontend
+  #   restart: unless-stopped
+  #   ports:
+  #     - "3000:80"
+  #   networks:
+  #     - lab_net
+
+networks:
+  lab_net:
+    driver: bridge
